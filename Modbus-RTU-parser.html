@@ -1,0 +1,1680 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Modbus Energy Configurator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0c10;
+    --bg2: #10131a;
+    --bg3: #161b26;
+    --border: #1f2733;
+    --border2: #2a3444;
+    --accent: #00d4ff;
+    --accent2: #ff6b35;
+    --accent3: #7fff6b;
+    --text: #d9e4f4;
+    --text2: #8b9ab5;
+    --text3: #5a6a80;
+    --danger: #ff4466;
+    --panel-w: 320px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'JetBrains Mono', monospace;
+    background: var(--bg);
+    color: var(--text);
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* HEADER */
+  header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 10px 20px;
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  header .logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 16px;
+    color: var(--accent);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+  header .sep { color: var(--border2); }
+  header .sub {
+    font-size: 11px;
+    color: var(--text2);
+    letter-spacing: 1px;
+  }
+  header .status {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--text2);
+  }
+  header .dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent3);
+    box-shadow: 0 0 6px var(--accent3);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%,100% { opacity:1 } 50% { opacity:.4 }
+  }
+
+  /* MAIN LAYOUT */
+  .workspace {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+  }
+
+  /* PANELS */
+  .panel {
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid var(--border);
+    overflow: hidden;
+  }
+  .panel-header {
+    padding: 10px 14px;
+    background: var(--bg3);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .panel-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text);
+  }
+  .badge {
+    background: var(--border2);
+    color: var(--text2);
+    font-size: 9px;
+    padding: 2px 6px;
+    border-radius: 10px;
+    letter-spacing: 1px;
+  }
+  .badge.active { background: rgba(0,212,255,.15); color: var(--accent); }
+  .panel-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px;
+  }
+  .panel-body::-webkit-scrollbar { width: 4px; }
+  .panel-body::-webkit-scrollbar-track { background: var(--bg2); }
+  .panel-body::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+  /* LEFT PANEL — GROUPS */
+  .left-panel { width: var(--panel-w); min-width: 260px; }
+
+  .group-card {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    margin-bottom: 8px;
+    overflow: hidden;
+    transition: border-color .2s;
+  }
+  .group-card:hover { border-color: var(--border2); }
+  .group-card.active { border-color: var(--accent); }
+
+  .group-card-head {
+    display: flex;
+    align-items: center;
+    padding: 8px 10px;
+    gap: 8px;
+    cursor: pointer;
+    position: relative;
+  }
+  .group-name-input {
+    background: transparent;
+    border: none;
+    color: var(--accent);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    width: 80px;
+    outline: none;
+    cursor: pointer;
+  }
+  .group-name-input:focus {
+    background: rgba(0,212,255,.05);
+    border-radius: 3px;
+    padding: 2px 4px;
+    cursor: text;
+  }
+  .group-fc-badge {
+    font-size: 10px;
+    padding: 1px 5px;
+    border-radius: 3px;
+    background: rgba(255,107,53,.15);
+    color: var(--accent2);
+    border: 1px solid rgba(255,107,53,.3);
+  }
+  .group-range {
+    margin-left: auto;
+    font-size: 9px;
+    color: var(--text3);
+  }
+  .group-del {
+    background: none;
+    border: none;
+    color: var(--text3);
+    cursor: pointer;
+    padding: 2px 4px;
+    border-radius: 3px;
+    font-size: 12px;
+    transition: color .2s;
+  }
+  .group-del:hover { color: var(--danger); }
+
+  .group-fields {
+    padding: 8px 10px;
+    border-top: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .field-group { display: flex; flex-direction: column; gap: 3px; }
+  .field-group.full { grid-column: 1/-1; }
+  .field-label {
+    font-size: 9px;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .field-input {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    padding: 4px 7px;
+    outline: none;
+    transition: border-color .2s;
+  }
+  .field-input:focus { border-color: var(--accent); }
+  .field-input.highlight { color: var(--accent2); }
+
+  .group-info {
+    padding: 6px 10px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .info-chip {
+    font-size: 9px;
+    color: var(--text3);
+  }
+  .info-chip span { color: var(--accent3); }
+
+  .add-group-btn {
+    width: 100%;
+    padding: 8px;
+    background: rgba(0,212,255,.04);
+    border: 1px dashed var(--border2);
+    border-radius: 6px;
+    color: var(--text2);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    cursor: pointer;
+    transition: all .2s;
+    letter-spacing: 1px;
+  }
+  .add-group-btn:hover {
+    background: rgba(0,212,255,.08);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* OPTIONS */
+  .options-section {
+    margin-bottom: 12px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .options-head {
+    padding: 7px 10px;
+    font-size: 10px;
+    color: var(--text2);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg2);
+  }
+  .options-body {
+    padding: 8px 10px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .toggle-row {
+    grid-column: 1/-1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .toggle-row:last-child { border: none; }
+  .toggle-label { font-size: 10px; color: var(--text2); }
+  .toggle {
+    position: relative;
+    width: 32px; height: 16px;
+  }
+  .toggle input { display: none; }
+  .toggle-track {
+    position: absolute;
+    inset: 0;
+    background: var(--border2);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background .2s;
+  }
+  .toggle input:checked + .toggle-track { background: var(--accent); }
+  .toggle-track::after {
+    content: '';
+    position: absolute;
+    width: 10px; height: 10px;
+    background: white;
+    border-radius: 50%;
+    top: 3px; left: 3px;
+    transition: transform .2s;
+  }
+  .toggle input:checked + .toggle-track::after { transform: translateX(16px); }
+
+  .active-toggle-cell {
+    padding: 0 8px;
+    vertical-align: middle;
+    text-align: center;
+  }
+  thead .active-toggle-cell input {
+    cursor: pointer;
+  }
+  tbody .active-toggle-cell input {
+    cursor: pointer;
+    transform: scale(1.2);
+  }
+
+  .var-checkbox {
+    text-align: center;
+    min-width: 30px;
+    padding: 5px 8px !important;
+  }
+  .var-checkbox input[type="checkbox"] {
+    cursor: pointer;
+    width: 16px;
+    height: 16px;
+    accent-color: var(--accent);
+  }
+
+  .var-moves {
+    text-align: center;
+    min-width: 45px;
+    padding: 2px 4px !important;
+  }
+  .move-btn {
+    background: none;
+    border: none;
+    color: var(--text2);
+    font-size: 10px;
+    cursor: pointer;
+    padding: 2px 4px;
+    transition: color .15s;
+  }
+  .move-btn:hover:not(:disabled) { color: var(--accent); }
+  .move-btn:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+  }
+
+
+  /* MIDDLE PANEL — VARIABLES */
+  .mid-panel { flex: 1; min-width: 0; }
+
+  .var-toolbar {
+    padding: 8px 12px;
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+  }
+  .toolbar-group {
+    display: flex;
+    gap: 4px;
+    border-right: 1px solid var(--border);
+    padding-right: 10px;
+  }
+  .toolbar-group:last-of-type { border-right: none; padding-right: 0; }
+  .toolbar-btn {
+    padding: 5px 10px;
+    border-radius: 4px;
+    border: 1px solid var(--border2);
+    background: var(--bg3);
+    color: var(--text2);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    cursor: pointer;
+    transition: all .2s;
+    letter-spacing: 1px;
+  }
+  .toolbar-btn:hover { color: var(--accent); border-color: var(--accent); }
+  .toolbar-btn.primary { border-color: var(--accent); color: var(--accent); background: rgba(0,212,255,.07); }
+  .search-box {
+    margin-left: auto;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    padding: 4px 8px;
+    outline: none;
+    width: 150px;
+    transition: border-color .2s;
+  }
+  .search-box:focus { border-color: var(--accent); }
+  .search-box::placeholder { color: var(--text3); }
+
+  /* TABLE */
+  .var-table-wrap {
+    overflow-x: auto;
+    overflow-y: auto;
+    flex: 1;
+  }
+  .var-table-wrap::-webkit-scrollbar { height: 4px; width: 4px; }
+  .var-table-wrap::-webkit-scrollbar-track { background: var(--bg2); }
+  .var-table-wrap::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  thead th {
+    position: sticky;
+    top: 0;
+    background: var(--bg2);
+    border-bottom: 2px solid var(--border2);
+    padding: 8px 8px;
+    text-align: left;
+    font-size: 10px;
+    color: var(--text3);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    white-space: nowrap;
+    z-index: 2;
+  }
+  tbody tr {
+    border-bottom: 1px solid var(--border);
+    transition: background .15s;
+    border-left: 3px solid transparent;
+  }
+  tbody tr.active-var {
+    border-left-color: var(--accent3);
+    background: rgba(127,255,107,.05);
+  }
+  tbody tr.inactive-var {
+    background: repeating-linear-gradient(
+      -45deg,
+      rgba(16,19,26,0.5),
+      rgba(16,19,26,0.5) 4px,
+      rgba(22,27,38,0.5) 4px,
+      rgba(22,27,38,0.5) 8px
+    );
+    color: var(--text3);
+    border-left-color: var(--border);
+  }
+  tbody tr.inactive-var .var-name,
+  tbody tr.inactive-var .var-desc {
+    color: var(--text3);
+    text-decoration: line-through;
+  }
+  tbody tr:hover { background: rgba(255,255,255,.02); }
+  tbody td {
+    padding: 5px 8px;
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+
+  .var-name {
+    font-weight: 700;
+    color: var(--accent);
+    font-size: 13px;
+    min-width: 50px;
+  }
+  .var-desc {
+    color: var(--text2);
+    font-size: 11px;
+    max-width: 160px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: help;
+  }
+
+  select.cell-select {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    color: inherit;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    padding: 4px 6px;
+    outline: none;
+    cursor: pointer;
+    transition: border-color .15s;
+    max-width: 140px;
+  }
+  select.cell-select:focus { border-color: var(--accent); }
+
+  input.cell-input {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    padding: 4px 6px;
+    outline: none;
+    width: 70px;
+    transition: border-color .15s;
+  }
+  input.cell-input:focus { border-color: var(--accent); }
+  input.cell-input.offset-cell {
+    color: var(--accent2);
+    background: rgba(255,107,53,.05);
+    border-color: rgba(255,107,53,.3);
+  }
+  input.cell-input.offset-cell:focus { border-color: var(--accent2); }
+  input.cell-input[readonly] {
+    color: var(--text3);
+    cursor: not-allowed;
+  }
+
+  .offset-computed {
+    font-size: 11px;
+    color: var(--accent2);
+    padding: 6px 8px;
+    background: rgba(255,107,53,.1);
+    border-radius: 4px;
+    border: 1px solid rgba(255,107,53,.3);
+    min-width: 55px;
+    text-align: center;
+    cursor: help;
+    font-weight: 600;
+    display: inline-block;
+    width: 100%;
+    box-sizing: border-box;
+  }
+  .offset-computed.offset-value {
+    background: rgba(127,255,107,.1);
+    border-color: rgba(127,255,107,.3);
+    color: var(--accent3);
+  }
+  .offset-computed:hover {
+    background: rgba(255,107,53,.15);
+    border-color: rgba(255,107,53,.5);
+    transition: all .2s;
+  }
+  .offset-computed.offset-value:hover {
+    background: rgba(127,255,107,.15);
+    border-color: rgba(127,255,107,.5);
+  }
+
+  .offset-input-cell {
+    padding: 4px 2px;
+    min-width: 70px;
+    text-align: center;
+  }
+  input.offset-input {
+    background: rgba(255,107,53,.1);
+    border: 1px solid rgba(255,107,53,.3);
+    border-radius: 3px;
+    color: var(--accent2);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    padding: 4px 6px;
+    outline: none;
+    width: 70px;
+    text-align: center;
+    transition: border-color .15s;
+  }
+  input.offset-input:focus { 
+    border-color: var(--accent2);
+    background: rgba(255,107,53,.15);
+  }
+  input.offset-input:disabled {
+    background: rgba(100,100,100,.05);
+    border-color: rgba(100,100,100,.2);
+    color: var(--text3);
+    cursor: not-allowed;
+  }
+  .inactive-var .offset-computed {
+    color: var(--text3);
+    background: var(--bg2);
+    border-color: var(--border);
+  }
+  .inactive-var .offset-computed:hover {
+    background: var(--bg2);
+    border-color: var(--border);
+  }
+
+  /* RIGHT PANEL — OUTPUT */
+  .right-panel {
+    width: 340px;
+    min-width: 260px;
+    display: flex;
+    flex-direction: column;
+    border-right: none;
+  }
+
+  .output-halves {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .output-half {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    transition: flex .3s ease;
+  }
+  .output-half.collapsed { flex: 0 0 38px; }
+  .output-half.expanded { flex: 1; }
+  .output-half.half { flex: 1; }
+
+  .output-head {
+    display: flex;
+    align-items: center;
+    padding: 8px 12px;
+    background: var(--bg3);
+    border-bottom: 1px solid var(--border);
+    gap: 8px;
+    cursor: pointer;
+    user-select: none;
+    flex-shrink: 0;
+  }
+  .output-head:hover { background: var(--bg2); }
+  .output-label {
+    font-family: 'Syne', sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+  .output-label.items-label { color: var(--accent3); }
+  .output-label.groups-label { color: var(--accent2); }
+  .chevron {
+    margin-left: auto;
+    font-size: 10px;
+    color: var(--text3);
+    transition: transform .3s;
+  }
+  .collapsed .chevron { transform: rotate(-90deg); }
+
+  .output-actions {
+    display: flex;
+    gap: 4px;
+  }
+  .copy-btn {
+    padding: 2px 8px;
+    border-radius: 3px;
+    border: 1px solid var(--border2);
+    background: none;
+    color: var(--text2);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    cursor: pointer;
+    letter-spacing: 1px;
+    transition: all .2s;
+  }
+  .copy-btn:hover { color: var(--accent); border-color: var(--accent); }
+  .copy-btn.copied { color: var(--accent3); border-color: var(--accent3); }
+
+  .output-body {
+    flex: 1;
+    overflow: auto;
+    background: var(--bg);
+  }
+  .output-body::-webkit-scrollbar { width: 4px; }
+  .output-body::-webkit-scrollbar-track { background: var(--bg2); }
+  .output-body::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+  pre.json-output {
+    padding: 12px;
+    font-size: 10px;
+    line-height: 1.7;
+    font-family: 'JetBrains Mono', monospace;
+    white-space: pre;
+    color: var(--text2);
+  }
+  .j-key { color: #7daaff; }
+  .j-str { color: #a8ff78; }
+  .j-num { color: #ffcc66; }
+  .j-bool { color: var(--accent2); }
+  .j-null { color: var(--text3); }
+  .j-bracket { color: var(--text3); }
+
+  .output-divider {
+    height: 2px;
+    background: var(--border);
+    flex-shrink: 0;
+  }
+
+  /* TOOLTIP */
+  .tooltip-overlay {
+    position: fixed;
+    z-index: 999;
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    border-radius: 6px;
+    padding: 8px 12px;
+    max-width: 260px;
+    font-size: 10px;
+    line-height: 1.6;
+    color: var(--text);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity .15s;
+    box-shadow: 0 8px 32px rgba(0,0,0,.5);
+  }
+  .tooltip-overlay.show { opacity: 1; }
+  .tooltip-name {
+    font-weight: 700;
+    color: var(--accent);
+    font-size: 11px;
+    margin-bottom: 4px;
+  }
+
+  /* NOTIFICATION */
+  .notif {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: var(--bg3);
+    border: 1px solid var(--accent3);
+    color: var(--accent3);
+    font-size: 11px;
+    padding: 8px 16px;
+    border-radius: 6px;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: all .3s;
+    z-index: 1000;
+    pointer-events: none;
+  }
+  .notif.show { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">⚡ ModbusConfig</div>
+  <div class="sep">//</div>
+  <div class="sub">Energy Register Mapper</div>
+  <div class="status"><div class="dot"></div> READY</div>
+</header>
+
+<div class="workspace">
+
+  <!-- LEFT: GROUPS + OPTIONS -->
+  <div class="panel left-panel">
+    <div class="panel-header">
+      <div class="panel-title">Groups</div>
+      <div class="badge" id="group-count-badge">0</div>
+    </div>
+    <div class="panel-body">
+      <div id="bytes-info" style="padding:8px; background:var(--bg3); border:1px solid var(--border); border-radius:6px; margin-bottom:12px; font-size:11px; color:var(--text2); text-align:center; cursor:help;" 
+        onmouseenter="showBytesTip(event)" onmouseleave="hideTooltip()">
+        <div style="color:var(--accent3); font-weight:600;">Disponibles: <span id="available-bytes">0</span> bytes</div>
+        <div style="font-size:9px; color:var(--text3); margin-top:3px;">desde <span id="group-qty">0</span> grupo(s)</div>
+      </div>
+
+      <!-- Variable Families Order -->
+      <div class="options-section">
+        <div class="options-head" onclick="toggleFamiliesPanel()" style="cursor:pointer; display:flex; justify-content:space-between; align-items:center;">
+          <span>// Families Order</span>
+          <span id="families-toggle" style="font-size:10px; color:var(--text3);">▼</span>
+        </div>
+        <div class="options-body" id="families-body" style="max-height:0px; overflow-y:hidden; transition:max-height .3s ease;">
+          <div id="families-list" style="display:flex; flex-direction:column; gap:4px;"></div>
+        </div>
+      </div>
+
+      <div class="options-section">
+        <div class="options-head" onclick="toggleOptionsPanel()" style="cursor:pointer; display:flex; justify-content:space-between; align-items:center;">
+          <span>// Global Options</span>
+          <span id="options-toggle" style="font-size:10px; color:var(--text3);">▼</span>
+        </div>
+        <div class="options-body" id="options-body" style="max-height:200px; overflow:hidden; transition:max-height .3s ease;">
+          <div class="toggle-row">
+            <span class="toggle-label">multipleResult</span>
+            <label class="toggle"><input type="checkbox" id="opt-multiple"><span class="toggle-track"></span></label>
+          </div>
+          <div class="toggle-row">
+            <span class="toggle-label">setTopic</span>
+            <label class="toggle"><input type="checkbox" id="opt-settopic" checked><span class="toggle-track"></span></label>
+          </div>
+          <div class="field-group full">
+            <div class="field-label">resultType</div>
+            <select class="field-input" id="opt-resulttype">
+              <option value="keyvalue" selected>keyvalue</option>
+              <option value="array">array</option>
+              <option value="object">object</option>
+            </select>
+          </div>
+          <div class="field-group full">
+            <div class="field-label">msgProperty</div>
+            <input class="field-input" id="opt-msgprop" value="payload">
+          </div>
+        </div>
+      </div>
+
+      <div id="groups-list"></div>
+      <button class="add-group-btn" onclick="addGroup()">+ ADD GROUP</button>
+    </div>
+  </div>
+
+  <!-- MIDDLE: VARIABLES TABLE -->
+  <div class="panel mid-panel">
+    <div class="panel-header">
+      <div class="panel-title">Variables</div>
+      <div class="badge active" id="var-count-badge">44</div>
+      <div style="margin-left:auto;font-size:9px;color:var(--text3); cursor:help;" title="Offset = byte offset in Modbus register buffer">Offset = auto</div>
+    </div>
+    <div class="var-toolbar">
+      <div class="toolbar-group">
+        <button class="toolbar-btn" onclick="sortVarsByName()" title="Sort A-Z by name">↑A-Z</button>
+        <button class="toolbar-btn" onclick="sortVarsByName(true)" title="Sort Z-A by name">↓Z-A</button>
+        <button class="toolbar-btn" onclick="sortVarsByOffset()" title="Sort by offset position">↑Offset</button>
+      </div>
+      <div class="toolbar-group">
+        <button class="toolbar-btn" onclick="selectAllVars()" title="Enable all variables">Select All</button>
+        <button class="toolbar-btn" onclick="clearAllVars()" title="Disable all variables">Clear All</button>
+        <button class="toolbar-btn" onclick="toggleAllVars()" title="Invert selection">Toggle</button>
+      </div>
+      <div class="toolbar-group">
+        <button class="toolbar-btn" onclick="resetDefaults()" title="Reset to defaults (all disabled)">Reset</button>
+        <button class="toolbar-btn primary" onclick="generateOutput()" title="Update output JSON">⟳ Generate</button>
+      </div>
+      <input class="search-box" type="text" placeholder="Filter vars…" id="search-input" oninput="filterVars()">
+    </div>
+    <div class="var-table-wrap panel-body" style="padding:0;overflow-x:auto;">
+      <table id="var-table">
+        <thead>
+          <tr>
+            <th></th>
+            <th></th>
+            <th>Name</th>
+            <th>Description</th>
+            <th>Type</th>
+            <th>Length</th>
+            <th>Offset</th>
+            <th>Scale</th>
+          </tr>
+        </thead>
+        <tbody id="var-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- RIGHT: OUTPUT -->
+  <div class="panel right-panel">
+    <div class="panel-header">
+      <div class="panel-title">Output JSON</div>
+    </div>
+    <div class="output-halves">
+      <div class="output-half half" id="half-items">
+        <div class="output-head" onclick="toggleHalf('items')">
+          <div class="output-label items-label">items[ ]</div>
+          <div class="output-actions" onclick="e=>e.stopPropagation()">
+            <button class="copy-btn" id="copy-items-btn" onclick="event.stopPropagation();copyOutput('items')">COPY</button>
+          </div>
+          <div class="chevron">▼</div>
+        </div>
+        <div class="output-body">
+          <pre class="json-output" id="output-items"></pre>
+        </div>
+      </div>
+      <div class="output-divider"></div>
+      <div class="output-half half" id="half-groups">
+        <div class="output-head" onclick="toggleHalf('groups')">
+          <div class="output-label groups-label">groups[ ]</div>
+          <div class="output-actions">
+            <button class="copy-btn" id="copy-groups-btn" onclick="event.stopPropagation();copyOutput('groups')">COPY</button>
+          </div>
+          <div class="chevron">▼</div>
+        </div>
+        <div class="output-body">
+          <pre class="json-output" id="output-groups"></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Tooltip -->
+<div class="tooltip-overlay" id="tooltip">
+  <div class="tooltip-name" id="tt-name"></div>
+  <div id="tt-body"></div>
+</div>
+
+<!-- Notification -->
+<div class="notif" id="notif"></div>
+
+<script>
+// ───────────────────────────────────────────────────────────────────────────
+// VARIABLE DEFINITIONS
+// ───────────────────────────────────────────────────────────────────────────
+const VAR_DEFS = [
+  { name:"I",   desc:"Total current (RMS) — Sum of phase currents" },
+  { name:"I1",  desc:"Phase L1 current (A RMS)" },
+  { name:"I2",  desc:"Phase L2 current (A RMS)" },
+  { name:"I3",  desc:"Phase L3 current (A RMS)" },
+  { name:"U",   desc:"Total line-to-line voltage (average)" },
+  { name:"U1",  desc:"Line voltage L1-L2 (V RMS)" },
+  { name:"U2",  desc:"Line voltage L2-L3 (V RMS)" },
+  { name:"U3",  desc:"Line voltage L3-L1 (V RMS)" },
+  { name:"V",   desc:"Total phase-to-neutral voltage (average)" },
+  { name:"V1",  desc:"Phase voltage L1-N (V RMS)" },
+  { name:"V2",  desc:"Phase voltage L2-N (V RMS)" },
+  { name:"V3",  desc:"Phase voltage L3-N (V RMS)" },
+  { name:"P",   desc:"Total active power (kW) — all phases combined" },
+  { name:"P1",  desc:"Active power Phase L1 (kW)" },
+  { name:"P2",  desc:"Active power Phase L2 (kW)" },
+  { name:"P3",  desc:"Active power Phase L3 (kW)" },
+  { name:"Q",   desc:"Total reactive power (kVAr)" },
+  { name:"Q1",  desc:"Reactive power Phase L1 (kVAr)" },
+  { name:"Q2",  desc:"Reactive power Phase L2 (kVAr)" },
+  { name:"Q3",  desc:"Reactive power Phase L3 (kVAr)" },
+  { name:"S",   desc:"Total apparent power (kVA)" },
+  { name:"S1",  desc:"Apparent power Phase L1 (kVA)" },
+  { name:"S2",  desc:"Apparent power Phase L2 (kVA)" },
+  { name:"S3",  desc:"Apparent power Phase L3 (kVA)" },
+  { name:"PF",  desc:"Total power factor (cos φ, -1…1)" },
+  { name:"PF1", desc:"Power factor Phase L1 (cos φ)" },
+  { name:"PF2", desc:"Power factor Phase L2 (cos φ)" },
+  { name:"PF3", desc:"Power factor Phase L3 (cos φ)" },
+  { name:"PMAX",desc:"Maximum demand active power (kW peak)" },
+  { name:"D",   desc:"Total frequency / demand (Hz or kW depending on meter)" },
+  { name:"D1",  desc:"Demand Phase L1" },
+  { name:"D2",  desc:"Demand Phase L2" },
+  { name:"D3",  desc:"Demand Phase L3" },
+  { name:"E",   desc:"Total active energy imported (kWh)" },
+  { name:"RE",  desc:"Total reactive energy imported (kVArh)" },
+  { name:"AE",  desc:"Total apparent energy (kVAh)" },
+  { name:"Ex",  desc:"Total active energy exported (kWh)" },
+  { name:"REx", desc:"Total reactive energy exported (kVArh)" },
+  { name:"E1",  desc:"Active energy imported Phase L1 (kWh)" },
+  { name:"E2",  desc:"Active energy imported Phase L2 (kWh)" },
+  { name:"E3",  desc:"Active energy imported Phase L3 (kWh)" },
+  { name:"RE1", desc:"Reactive energy imported Phase L1 (kVArh)" },
+  { name:"RE2", desc:"Reactive energy imported Phase L2 (kVArh)" },
+  { name:"RE3", desc:"Reactive energy imported Phase L3 (kVArh)" },
+  { name:"AE1", desc:"Apparent energy Phase L1 (kVAh)" },
+  { name:"AE2", desc:"Apparent energy Phase L2 (kVAh)" },
+  { name:"AE3", desc:"Apparent energy Phase L3 (kVAh)" },
+];
+
+const TYPES = [
+  "byte","int8","uint8",
+  "int16le","int16be","uint16le","uint16be",
+  "int32le","int32be","uint32le","uint32be",
+  "bigint64le","bigint64be","biguint64le","biguint64be",
+  "floatle","floatbe","doublele","doublebe",
+  "8bit","16bitle","16bitbe","bool",
+  "bcdle","bcdbe","string","hex","ascii","utf8",
+  "utf16le","ucs2","latin1","binary","buffer"
+];
+
+const SCALES = ["0","0.001","0.01","0.1","1","10","100","1000"];
+
+const TYPE_LENGTH_MAP = {
+  "int16le": 2, "int16be": 2, "uint16le": 2, "uint16be": 2, "16bitle": 2, "16bitbe": 2,
+  "int32le": 4, "int32be": 4, "uint32le": 4, "uint32be": 4, "floatle": 4, "floatbe": 4,
+  "doublele": 8, "doublebe": 8, "bigint64le": 8, "bigint64be": 8, "biguint64le": 8, "biguint64be": 8,
+  "byte": 1, "int8": 1, "uint8": 1, "8bit": 1, "bool": 1, "bcdle": 2, "bcdbe": 2,
+  "string": 1, "hex": 1, "ascii": 1, "utf8": 1, "utf16le": 2, "ucs2": 2, "latin1": 1, "binary": 1, "buffer": 1
+};
+
+// Type color categories for visual distinction
+const TYPE_COLOR_MAP = {
+  // Int types SIGNED - Blue
+  "int16le": "#6db3f2", "int16be": "#6db3f2", "int32le": "#6db3f2", "int32be": "#6db3f2",
+  "int8": "#6db3f2", "bigint64le": "#6db3f2", "bigint64be": "#6db3f2",
+  // Int types UNSIGNED - Cyan
+  "uint16le": "#4dd9ff", "uint16be": "#4dd9ff", "uint32le": "#4dd9ff", "uint32be": "#4dd9ff",
+  "uint8": "#4dd9ff", "biguint64le": "#4dd9ff", "biguint64be": "#4dd9ff", "byte": "#4dd9ff",
+  // Float types - Green
+  "floatle": "#a8ff78", "floatbe": "#a8ff78", "doublele": "#a8ff78", "doublebe": "#a8ff78",
+  // String/text types - Yellow
+  "string": "#ffda77", "hex": "#ffda77", "ascii": "#ffda77", "utf8": "#ffda77", "utf16le": "#ffda77",
+  "8bit": "#6db3f2", "16bitle": "#6db3f2", "16bitbe": "#6db3f2",
+  "bool": "#ff85a1", "bcdle": "#ff85a1", "bcdbe": "#ff85a1",
+  "ucs2": "#ffda77", "latin1": "#ffda77", "binary": "#4dd9ff", "buffer": "#4dd9ff"
+};
+
+// Variable family relationships: when parent is enabled, auto-enable children
+const VAR_FAMILIES = {
+  "V": ["V1", "V2", "V3"],
+  "U": ["U1", "U2", "U3"],
+  "I": ["I1", "I2", "I3"],
+  "P": ["P1", "P2", "P3"],
+  "Q": ["Q1", "Q2", "Q3"],
+  "S": ["S1", "S2", "S3"],
+  "PF": ["PF1", "PF2", "PF3"],
+  "D": ["D1", "D2", "D3"],
+  "E": ["E1", "E2", "E3"],
+  "RE": ["RE1", "RE2", "RE3"],
+  "AE": ["AE1", "AE2", "AE3"]
+};
+
+// ───────────────────────────────────────────────────────────────────────────
+// STATE
+// ───────────────────────────────────────────────────────────────────────────
+let groups = [];
+let varState = VAR_DEFS.map((v,i) => ({
+  name: v.name,
+  desc: v.desc,
+  active: false, // Default: all disabled
+  type: "floatbe",
+  length: TYPE_LENGTH_MAP["floatbe"],
+  offset: 0,
+  customOffset: null, // User-edited offset
+  scale: "1",
+  visible: true
+}));
+
+let halfState = { items: 'half', groups: 'half' };
+
+// ───────────────────────────────────────────────────────────────────────────
+// GROUPS
+// ───────────────────────────────────────────────────────────────────────────
+function addGroup() {
+  groups.push({
+    id: Date.now(),
+    name: "DATA" + (groups.length + 1),
+    fc: 3,
+    address: 0,
+    unitid: 1,
+    quantity: 10
+  });
+  renderGroups();
+  recalcOffsets();
+}
+
+function removeGroup(id) {
+  groups = groups.filter(g => g.id !== id);
+  renderGroups();
+  recalcOffsets();
+}
+
+function renderGroups() {
+  const list = document.getElementById('groups-list');
+  list.innerHTML = '';
+  groups.forEach(g => {
+    const card = document.createElement('div');
+    card.className = 'group-card';
+    card.innerHTML = `
+      <div class="group-card-head">
+        <input class="group-name-input" value="${g.name}" onchange="updateGroup(${g.id},'name',this.value)" onclick="this.focus()">
+        <span class="group-fc-badge">FC${g.fc}</span>
+        <span class="group-range">${g.address}…${g.address+g.quantity-1}</span>
+        <button class="group-del" onclick="removeGroup(${g.id})">✕</button>
+      </div>
+      <div class="group-fields">
+        <div class="field-group">
+          <div class="field-label">FC (function code)</div>
+          <select class="field-input" onchange="updateGroup(${g.id},'fc',parseInt(this.value))">
+            <option value="3" ${g.fc==3?'selected':''}>3 — Hold. Reg</option>
+            <option value="4" ${g.fc==4?'selected':''}>4 — Input Reg</option>
+            <option value="1" ${g.fc==1?'selected':''}>1 — Coils</option>
+            <option value="2" ${g.fc==2?'selected':''}>2 — Disc. Input</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <div class="field-label">Unit ID</div>
+          <input class="field-input" type="number" min="0" max="255" value="${g.unitid}" onchange="updateGroup(${g.id},'unitid',parseInt(this.value)||1)">
+        </div>
+        <div class="field-group">
+          <div class="field-label">Start Address</div>
+          <input class="field-input highlight" type="number" min="0" value="${g.address}" onchange="updateGroup(${g.id},'address',parseInt(this.value)||0)">
+        </div>
+        <div class="field-group">
+          <div class="field-label">Quantity (regs)</div>
+          <input class="field-input highlight" type="number" min="1" max="125" value="${g.quantity}" onchange="updateGroup(${g.id},'quantity',parseInt(this.value)||1)">
+        </div>
+      </div>
+      <div class="group-info">
+        <span class="info-chip">bytes: <span>${g.quantity}</span></span>
+        <span class="info-chip">offset range: <span>0…${g.quantity-1}</span></span>
+      </div>`;
+    list.appendChild(card);
+  });
+  document.getElementById('group-count-badge').textContent = groups.length;
+  generateOutput();
+}
+
+function updateGroup(id, key, val) {
+  const g = groups.find(x => x.id === id);
+  if (g) { g[key] = val; renderGroups(); recalcOffsets(); }
+}
+
+// ───────────────────────────────────────────────────────────────────────────
+// OFFSET CALCULATION
+// Each group has quantity*2 bytes. Offsets within a group go 0..bytes-1.
+// Users can manually set custom offsets, which are respected
+// ───────────────────────────────────────────────────────────────────────────
+function recalcOffsets() {
+  let bytePos = 0;
+  varState.forEach(v => {
+    if (v.active) {
+      // If user has manually set a custom offset, use it
+      if (v.customOffset !== null && v.customOffset !== undefined) {
+        v.offset = v.customOffset;
+        // Update bytePos for next variable
+        bytePos = v.customOffset + v.length;
+      } else {
+        // Otherwise auto-calculate
+        v.offset = bytePos;
+        bytePos += v.length; // length is already in bytes
+      }
+    } else {
+      v.offset = null; // Inactive vars have no offset
+    }
+  });
+  
+  updateBytesInfo();
+  renderVarTable();
+  generateOutput();
+}
+
+// ───────────────────────────────────────────────────────────────────────────
+// DETECT OFFSET CONFLICTS
+// ───────────────────────────────────────────────────────────────────────────
+function detectOffsetConflicts() {
+  const conflicts = new Set();
+  const active = varState.filter(v => v.active && v.offset !== null);
+  
+  for (let i = 0; i < active.length; i++) {
+    for (let j = i + 1; j < active.length; j++) {
+      const a = active[i];
+      const b = active[j];
+      
+      const aStart = a.offset;
+      const aEnd = a.offset + a.length;
+      const bStart = b.offset;
+      const bEnd = b.offset + b.length;
+      
+      // Check for overlap
+      if ((aStart < bEnd && aEnd > bStart)) {
+        conflicts.add(varState.indexOf(a));
+        conflicts.add(varState.indexOf(b));
+      }
+    }
+  }
+  
+  return conflicts;
+}
+
+function updateBytesInfo() {
+  const totalBytes = groups.reduce((sum, g) => sum + g.quantity, 0);
+  
+  // Calculate used bytes considering actual offsets (including gaps)
+  let maxUsedByte = 0;
+  varState.forEach(v => {
+    if (v.active && v.offset !== null) {
+      const endByte = v.offset + v.length;
+      maxUsedByte = Math.max(maxUsedByte, endByte);
+    }
+  });
+  
+  const usedBytes = maxUsedByte;
+  const availableBytes = Math.max(0, totalBytes - usedBytes);
+  
+  document.getElementById('available-bytes').textContent = availableBytes;
+  document.getElementById('group-qty').textContent = groups.length;
+  
+  // Check for conflicts
+  const conflicts = detectOffsetConflicts();
+  
+  // Show warning if variables exceed available bytes or have conflicts
+  const container = document.getElementById('bytes-info');
+  if ((usedBytes > totalBytes && totalBytes > 0) || conflicts.size > 0) {
+    container.style.borderColor = 'var(--danger)';
+    container.style.background = 'rgba(255,68,102,.1)';
+  } else {
+    container.style.borderColor = 'var(--border)';
+    container.style.background = 'var(--bg3)';
+  }
+}
+
+// ───────────────────────────────────────────────────────────────────────────
+// VAR TABLE
+// ───────────────────────────────────────────────────────────────────────────
+function renderVarTable() {
+  const tbody = document.getElementById('var-tbody');
+  const q = document.getElementById('search-input').value.toLowerCase();
+  tbody.innerHTML = '';
+  
+  // Detect conflicts
+  const conflicts = detectOffsetConflicts();
+
+  varState.forEach((v, idx) => {
+    if (q && !v.name.toLowerCase().includes(q) && !v.desc.toLowerCase().includes(q)) return;
+
+    const nameColor = TYPE_COLOR_MAP[v.type] || '#c9d4e8';
+    
+    // Determine which group this variable belongs to based on offset
+    let groupName = 'no group';
+    if (v.active && groups.length > 0) {
+      let bytePos = 0;
+      for (let g of groups) {
+        const groupBytes = g.quantity * 2;
+        if (v.offset >= bytePos && v.offset < bytePos + groupBytes) {
+          groupName = g.name;
+          break;
+        }
+        bytePos += groupBytes;
+      }
+    }
+
+    const tr = document.createElement('tr');
+    if (v.active) tr.classList.add('active-var');
+    else tr.classList.add('inactive-var');
+    
+    // Mark row in red if it has offset conflict
+    if (conflicts.has(idx)) {
+      tr.style.background = 'rgba(255, 68, 102, 0.15)';
+      tr.style.borderLeftColor = 'var(--danger)';
+    }
+    
+    tr.innerHTML = `
+      <td class="var-checkbox">
+        <input type="checkbox" id="var-active-${idx}" ${v.active?'checked':''} 
+          onchange="toggleVar(${idx})">
+      </td>
+      <td class="var-moves">
+        <button class="move-btn" onclick="moveVarUp(${idx})" title="Move up" ${idx === 0 ? 'disabled' : ''}>▲</button>
+        <button class="move-btn" onclick="moveVarDown(${idx})" title="Move down" ${idx === varState.length-1 ? 'disabled' : ''}>▼</button>
+      </td>
+      <td class="var-name" style="color:${nameColor}" 
+          onmouseenter="showTooltip(event,'${v.name}','Group: ${escAttr(groupName)}')"
+          onmouseleave="hideTooltip()" title="Click to see group">
+        ${v.name}
+      </td>
+      <td class="var-desc" 
+          onmouseenter="showTooltip(event,'${v.name}','${escAttr(v.desc)}')"
+          onmouseleave="hideTooltip()">
+        ${v.desc}
+      </td>
+      <td>
+        <select class="cell-select" style="color:${TYPE_COLOR_MAP[v.type] || 'white'}" onchange="updateVar(${idx},'type',this.value)">
+          ${TYPES.map(t=>`<option value="${t}" ${v.type===t?'selected':''}>${t}</option>`).join('')}
+        </select>
+      </td>
+      <td class="offset-computed"
+          onmouseenter="showTooltip(event,'LENGTH','${v.length} bytes')"
+          onmouseleave="hideTooltip()">
+        ${v.length}
+      </td>
+      <td class="offset-input-cell"
+          onmouseenter="showTooltip(event,'OFFSET','Position del variable en el buffer (editable)')"
+          onmouseleave="hideTooltip()">
+        <input type="number" class="offset-input" min="0" value="${v.offset !== null ? v.offset : ''}" 
+          ${!v.active ? 'disabled' : ''} 
+          onchange="updateOffset(${idx}, this.value)" placeholder="auto">
+      </td>
+      <td>
+        <select class="cell-select" style="width:70px" onchange="updateVar(${idx},'scale',this.value)">
+          ${SCALES.map(s=>`<option value="${s}" ${v.scale===s?'selected':''}>${s}</option>`).join('')}
+        </select>
+      </td>`;
+    tbody.appendChild(tr);
+  });
+  document.getElementById('var-count-badge').textContent = varState.length;
+}
+
+function escAttr(s) { return s.replace(/'/g,"\\'").replace(/"/g,'&quot;'); }
+
+function updateVar(idx, key, val) {
+  varState[idx][key] = val;
+  
+  if (key === 'type') {
+    const newLength = TYPE_LENGTH_MAP[val] || 1;
+    if (varState[idx].length !== newLength) {
+      varState[idx].length = newLength;
+      recalcOffsets();
+    } else {
+      generateOutput();
+    }
+  } else {
+    // For other changes like scale
+    renderVarTable();
+    generateOutput();
+  }
+}
+
+function updateOffset(idx, newValue) {
+  const val = newValue.trim();
+  if (val === '') {
+    // Clear custom offset, let it auto-calculate
+    varState[idx].customOffset = null;
+  } else {
+    const num = parseInt(val, 10);
+    if (!isNaN(num) && num >= 0) {
+      varState[idx].customOffset = num;
+    }
+  }
+  recalcOffsets();
+}
+
+function filterVars() { renderVarTable(); }
+
+function sortVarsByName(reverse = false) {
+  varState.sort((a, b) => {
+    const cmp = a.name.localeCompare(b.name);
+    return reverse ? -cmp : cmp;
+  });
+  renderVarTable();
+  generateOutput();
+  showNotif(reverse ? 'Sorted Z-A' : 'Sorted A-Z');
+}
+
+function sortVarsByOffset() {
+  varState.sort((a, b) => {
+    const aOffset = a.offset !== null ? a.offset : Infinity;
+    const bOffset = b.offset !== null ? b.offset : Infinity;
+    return aOffset - bOffset;
+  });
+  renderVarTable();
+  generateOutput();
+  showNotif('Sorted by offset');
+}
+
+function selectAllVars() {
+  varState.forEach(v => v.active = true);
+  recalcOffsets();
+  showNotif('All variables enabled');
+}
+
+function clearAllVars() {
+  varState.forEach(v => v.active = false);
+  recalcOffsets();
+  showNotif('All variables disabled');
+}
+
+function toggleAllVars() {
+  varState.forEach(v => v.active = !v.active);
+  recalcOffsets();
+  showNotif('Selection toggled');
+}
+
+function resetDefaults() {
+  varState.forEach(v => {
+    v.active = false;
+    v.type = "floatbe";
+    v.length = TYPE_LENGTH_MAP["floatbe"];
+    v.scale = "1";
+    v.customOffset = null;
+  });
+  recalcOffsets();
+  showNotif('Reset to defaults');
+}
+
+function toggleVar(idx) {
+  const varName = varState[idx].name;
+  varState[idx].active = !varState[idx].active;
+  
+  // When re-enabling, reset to auto-calculated offset
+  if (varState[idx].active) {
+    varState[idx].customOffset = null;
+    // If enabling a parent variable, auto-enable all children
+    if (VAR_FAMILIES[varName]) {
+      VAR_FAMILIES[varName].forEach(childName => {
+        const childIdx = varState.findIndex(v => v.name === childName);
+        if (childIdx !== -1) {
+          varState[childIdx].active = true;
+          varState[childIdx].customOffset = null; // Reset children too
+        }
+      });
+    }
+  }
+  
+  recalcOffsets();
+}
+
+function moveVarUp(idx) {
+  if (idx > 0) {
+    [varState[idx], varState[idx-1]] = [varState[idx-1], varState[idx]];
+    // Reset custom offsets when moving to auto-recalculate
+    if (varState[idx].active) varState[idx].customOffset = null;
+    if (varState[idx-1].active) varState[idx-1].customOffset = null;
+    recalcOffsets();
+  }
+}
+
+function moveVarDown(idx) {
+  if (idx < varState.length - 1) {
+    [varState[idx], varState[idx+1]] = [varState[idx+1], varState[idx]];
+    // Reset custom offsets when moving to auto-recalculate
+    if (varState[idx].active) varState[idx].customOffset = null;
+    if (varState[idx+1].active) varState[idx+1].customOffset = null;
+    recalcOffsets();
+  }
+}
+
+// ───────────────────────────────────────────────────────────────────────────
+// OUTPUT
+// ───────────────────────────────────────────────────────────────────────────
+function getOptions() {
+  return {
+    byteSwap: [],
+    resultType: document.getElementById('opt-resulttype').value,
+    multipleResult: document.getElementById('opt-multiple').checked,
+    setTopic: document.getElementById('opt-settopic').checked,
+    msgProperty: document.getElementById('opt-msgprop').value
+  };
+}
+
+function buildItemsObj() {
+  return {
+    options: getOptions(),
+    items: varState.filter(v => v.active).map(v => ({
+      name: v.name,
+      type: v.type,
+      length: v.length,
+      offset: v.offset,
+      mask: "",
+      scale: v.scale
+    }))
+  };
+}
+
+function buildGroupsArr() {
+  return groups.map(g => ({
+    name: g.name,
+    fc: g.fc,
+    address: g.address,
+    unitid: g.unitid,
+    quantity: g.quantity
+  }));
+}
+
+function generateOutput() {
+  const items = buildItemsObj();
+  const grps = buildGroupsArr();
+  document.getElementById('output-items').innerHTML = syntaxHL(JSON.stringify(items, null, 2));
+  document.getElementById('output-groups').innerHTML = syntaxHL(JSON.stringify(grps, null, 2));
+}
+
+function syntaxHL(json) {
+  return json
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+\.?\d*(?:[eE][+-]?\d+)?)/g, m => {
+      if (/^"/.test(m)) {
+        if (/:$/.test(m)) return `<span class="j-key">${m}</span>`;
+        return `<span class="j-str">${m}</span>`;
+      }
+      if (/true|false/.test(m)) return `<span class="j-bool">${m}</span>`;
+      if (/null/.test(m)) return `<span class="j-null">${m}</span>`;
+      return `<span class="j-num">${m}</span>`;
+    });
+}
+
+// ───────────────────────────────────────────────────────────────────────────
+// COPY
+// ───────────────────────────────────────────────────────────────────────────
+function copyOutput(which) {
+  let text = '';
+  if (which === 'items') text = JSON.stringify(buildItemsObj(), null, 2);
+  else text = JSON.stringify(buildGroupsArr(), null, 2);
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.getElementById('copy-'+which+'-btn');
+    btn.textContent = '✓ COPIED';
+    btn.classList.add('copied');
+    setTimeout(()=>{ btn.textContent='COPY'; btn.classList.remove('copied'); }, 1800);
+    showNotif('Copied to clipboard!');
+  });
+}
+
+// ───────────────────────────────────────────────────────────────────────────
+// HALF TOGGLE
+// ───────────────────────────────────────────────────────────────────────────
+function toggleHalf(which) {
+  const other = which === 'items' ? 'groups' : 'items';
+  const cur = halfState[which];
+  if (cur === 'expanded') {
+    halfState[which] = 'half';
+    halfState[other] = 'half';
+  } else if (cur === 'half') {
+    halfState[which] = 'expanded';
+    halfState[other] = 'collapsed';
+  } else {
+    halfState[which] = 'expanded';
+    halfState[other] = 'collapsed';
+  }
+  document.getElementById('half-items').className = 'output-half ' + halfState.items;
+  document.getElementById('half-groups').className = 'output-half ' + halfState.groups;
+}
+
+// ───────────────────────────────────────────────────────────────────────────
+// TOOLTIP
+// ───────────────────────────────────────────────────────────────────────────
+const tooltip = document.getElementById('tooltip');
+function showTooltip(e, name, desc) {
+  document.getElementById('tt-name').textContent = name;
+  document.getElementById('tt-body').textContent = desc;
+  tooltip.classList.add('show');
+  moveTooltip(e);
+}
+function hideTooltip() { tooltip.classList.remove('show'); }
+document.addEventListener('mousemove', e => {
+  if (tooltip.classList.contains('show')) moveTooltip(e);
+});
+function moveTooltip(e) {
+  let x = e.clientX + 16, y = e.clientY + 12;
+  if (x + 280 > window.innerWidth) x = e.clientX - 290;
+  tooltip.style.left = x + 'px';
+  tooltip.style.top = y + 'px';
+}
+
+function showBytesTip(e) {
+  const totalBytes = groups.reduce((sum, g) => sum + (g.quantity), 0);
+  const totalActiveBytes = varState
+    .filter(v => v.active)
+    .reduce((sum, v) => sum + (v.length), 0);
+  
+  let tipText = 'Total bytes allocated from all groups\n';
+  tipText += `Groups: ${groups.length}\n`;
+  tipText += `Available: ${totalBytes} bytes\n`;
+  tipText += `Used: ${totalActiveBytes} bytes`;
+  
+  document.getElementById('tt-name').textContent = 'MODBUS REGISTER SPACE';
+  document.getElementById('tt-body').textContent = tipText;
+  tooltip.classList.add('show');
+  moveTooltip(e);
+}
+
+// ───────────────────────────────────────────────────────────────────────────
+// NOTIFICATION
+// ───────────────────────────────────────────────────────────────────────────
+function showNotif(msg) {
+  const n = document.getElementById('notif');
+  n.textContent = msg;
+  n.classList.add('show');
+  setTimeout(()=>n.classList.remove('show'), 2000);
+}
+
+function toggleOptionsPanel() {
+  const body = document.getElementById('options-body');
+  const toggle = document.getElementById('options-toggle');
+  const isCollapsed = body.style.maxHeight === '0px' || body.style.maxHeight === '';
+  
+  if (isCollapsed) {
+    body.style.maxHeight = '200px';
+    toggle.textContent = '▲';
+  } else {
+    body.style.maxHeight = '0px';
+    toggle.textContent = '▼';
+  }
+}
+
+function toggleFamiliesPanel() {
+  const body = document.getElementById('families-body');
+  const toggle = document.getElementById('families-toggle');
+  const isCollapsed = body.style.maxHeight === '0px' || body.style.maxHeight === '';
+  
+  if (isCollapsed) {
+    body.style.maxHeight = '400px';
+    toggle.textContent = '▲';
+    renderFamiliesList();
+  } else {
+    body.style.maxHeight = '0px';
+    toggle.textContent = '▼';
+  }
+}
+
+function renderFamiliesList() {
+  const list = document.getElementById('families-list');
+  const families = Object.keys(VAR_FAMILIES);
+  
+  list.innerHTML = families.map((fam, idx) => `
+    <div style="display:flex; align-items:center; gap:6px; padding:6px; background:var(--bg); border:1px solid var(--border); border-radius:3px;">
+      <button onclick="moveFamilyUp(${idx})" style="background:none; border:none; color:var(--accent2); cursor:pointer; font-size:11px; padding:2px; flex-shrink:0;" title="Move up" ${idx === 0 ? 'disabled style="opacity:.3; cursor:not-allowed;"' : ''}>▲</button>
+      <button onclick="moveFamilyDown(${idx})" style="background:none; border:none; color:var(--accent2); cursor:pointer; font-size:11px; padding:2px; flex-shrink:0;" title="Move down" ${idx === families.length-1 ? 'disabled style="opacity:.3; cursor:not-allowed;"' : ''}>▼</button>
+      <span style="flex:1; font-weight:600; color:var(--accent); font-size:11px;">${fam}</span>
+      <span style="font-size:9px; color:var(--text3); flex-shrink:0;">${VAR_FAMILIES[fam].length}v</span>
+    </div>
+  `).join('');
+}
+
+function moveFamilyUp(idx) {
+  const families = Object.keys(VAR_FAMILIES);
+  if (idx > 0) {
+    const newOrder = [...families];
+    [newOrder[idx], newOrder[idx-1]] = [newOrder[idx-1], newOrder[idx]];
+    
+    // Rebuild VAR_FAMILIES with new order
+    const newFamilies = {};
+    newOrder.forEach(fam => {
+      newFamilies[fam] = VAR_FAMILIES[fam];
+    });
+    Object.keys(VAR_FAMILIES).forEach(k => delete VAR_FAMILIES[k]);
+    Object.assign(VAR_FAMILIES, newFamilies);
+    
+    // Reorder varState according to family order
+    reorderVarsByFamilies();
+    
+    renderFamiliesList();
+    showNotif('Family order updated');
+  }
+}
+
+function moveFamilyDown(idx) {
+  const families = Object.keys(VAR_FAMILIES);
+  if (idx < families.length - 1) {
+    const newOrder = [...families];
+    [newOrder[idx], newOrder[idx+1]] = [newOrder[idx+1], newOrder[idx]];
+    
+    // Rebuild VAR_FAMILIES with new order
+    const newFamilies = {};
+    newOrder.forEach(fam => {
+      newFamilies[fam] = VAR_FAMILIES[fam];
+    });
+    Object.keys(VAR_FAMILIES).forEach(k => delete VAR_FAMILIES[k]);
+    Object.assign(VAR_FAMILIES, newFamilies);
+    
+    // Reorder varState according to family order
+    reorderVarsByFamilies();
+    
+    renderFamiliesList();
+    showNotif('Family order updated');
+  }
+}
+
+function reorderVarsByFamilies() {
+  const newVarState = [];
+  const processed = new Set();
+  
+  // Add variables in family order
+  Object.keys(VAR_FAMILIES).forEach(family => {
+    // Add parent if exists
+    const parent = varState.find(v => v.name === family && !processed.has(v.name));
+    if (parent) {
+      newVarState.push(parent);
+      processed.add(parent.name);
+    }
+    
+    // Add children in family
+    VAR_FAMILIES[family].forEach(childName => {
+      const child = varState.find(v => v.name === childName && !processed.has(v.name));
+      if (child) {
+        newVarState.push(child);
+        processed.add(child.name);
+      }
+    });
+  });
+  
+  // Add any remaining variables not in families
+  varState.forEach(v => {
+    if (!processed.has(v.name)) {
+      newVarState.push(v);
+    }
+  });
+  
+  varState = newVarState;
+  // DO NOT recalcOffsets() - preserve existing offsets when reordering families
+  updateBytesInfo();
+  renderVarTable();
+  generateOutput();
+}
+
+// ───────────────────────────────────────────────────────────────────────────
+// INIT
+// ───────────────────────────────────────────────────────────────────────────
+document.querySelectorAll('#opt-multiple,#opt-settopic').forEach(el =>
+  el.addEventListener('change', generateOutput));
+document.getElementById('opt-resulttype').addEventListener('change', generateOutput);
+document.getElementById('opt-msgprop').addEventListener('input', generateOutput);
+
+updateBytesInfo();
+renderFamiliesList();
+renderVarTable();
+generateOutput();
+</script>
+</body>
+</html>
