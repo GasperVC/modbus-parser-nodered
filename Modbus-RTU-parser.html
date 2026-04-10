@@ -5,7 +5,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Modbus Energy Configurator</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
   <link
     href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Syne:wght@400;600;800&display=swap"
     rel="stylesheet">
@@ -105,10 +104,11 @@
         <!-- Variable Families Order -->
         <div class="mb-3 bg-bg3 border border-panelBorder rounded-md overflow-hidden">
           <div
-            class="py-[7px] px-2.5 text-[10px] text-text2 tracking-[2px] uppercase border-b border-panelBorder bg-bg2 cursor-pointer flex justify-between items-center"
+            class="group py-[5px] px-3 text-[11px] text-textMain tracking-[2px] uppercase border-b border-panelBorder bg-bg2 cursor-pointer flex justify-between items-center transition-colors hover:bg-bg3 hover:text-accent"
             onclick="toggleFamiliesPanel()">
-            <span>// Families Order</span>
-            <span id="families-toggle" class="text-[10px] text-text3">▼</span>
+            <span class="font-semibold">// Families Order</span>
+            <span id="families-toggle"
+              class="flex items-center justify-center w-6 h-6 text-[10px] text-text3 bg-bg border border-panelBorder2 rounded transition-colors group-hover:text-accent group-hover:border-accent">▼</span>
           </div>
           <div id="families-body"
             class="max-h-[0px] overflow-y-hidden transition-[max-height] duration-300 ease-in-out">
@@ -119,10 +119,11 @@
         <!-- Global Options -->
         <div class="mb-3 bg-bg3 border border-panelBorder rounded-md overflow-hidden">
           <div
-            class="py-[7px] px-2.5 text-[10px] text-text2 tracking-[2px] uppercase border-b border-panelBorder bg-bg2 cursor-pointer flex justify-between items-center"
+            class="group py-[5px] px-3 text-[11px] text-textMain tracking-[2px] uppercase border-b border-panelBorder bg-bg2 cursor-pointer flex justify-between items-center transition-colors hover:bg-bg3 hover:text-accent"
             onclick="toggleOptionsPanel()">
-            <span>// Global Options</span>
-            <span id="options-toggle" class="text-[10px] text-text3">▼</span>
+            <span class="font-semibold">// Global Options</span>
+            <span id="options-toggle"
+              class="flex items-center justify-center w-6 h-6 text-[10px] text-text3 bg-bg border border-panelBorder2 rounded transition-colors group-hover:text-accent group-hover:border-accent">▼</span>
           </div>
           <div id="options-body" class="max-h-[0px] overflow-y-hidden transition-[max-height] duration-300 ease-in-out">
             <div class="p-2 grid grid-cols-2 gap-1.5">
@@ -176,12 +177,6 @@
         <div class="flex gap-1 border-r border-panelBorder pr-2.5">
           <button
             class="py-1 px-2 rounded border border-panelBorder2 bg-bg3 text-text2 font-mono text-[10px] cursor-pointer transition-colors tracking-[1px] hover:text-accent hover:border-accent"
-            onclick="sortVarsByName()" title="Sort A-Z by name">↑A-Z</button>
-          <button
-            class="py-1 px-2 rounded border border-panelBorder2 bg-bg3 text-text2 font-mono text-[10px] cursor-pointer transition-colors tracking-[1px] hover:text-accent hover:border-accent"
-            onclick="sortVarsByName(true)" title="Sort Z-A by name">↓Z-A</button>
-          <button
-            class="py-1 px-2 rounded border border-panelBorder2 bg-bg3 text-text2 font-mono text-[10px] cursor-pointer transition-colors tracking-[1px] hover:text-accent hover:border-accent"
             onclick="sortVarsByOffset()" title="Sort by offset position">↑Offset</button>
         </div>
         <div class="flex gap-1 border-r border-panelBorder pr-2.5">
@@ -212,28 +207,28 @@
           <thead>
             <tr>
               <th
-                class="sticky top-0 bg-bg2 border-b-2 border-panelBorder2 py-2 px-2 text-left text-[10px] text-text3 tracking-[2px] uppercase whitespace-nowrap z-10">
+                class="sticky top-0 bg-bg2 border-b-2 border-panelBorder2 py-[5px] px-2 text-left text-[10px] text-text3 tracking-[2px] uppercase whitespace-nowrap z-10">
               </th>
               <th
-                class="sticky top-0 bg-bg2 border-b-2 border-panelBorder2 py-2 px-2 text-left text-[10px] text-text3 tracking-[2px] uppercase whitespace-nowrap z-10">
+                class="sticky top-0 bg-bg2 border-b-2 border-panelBorder2 py-[5px] px-2 text-left text-[10px] text-text3 tracking-[2px] uppercase whitespace-nowrap z-10">
               </th>
               <th
-                class="sticky top-0 bg-bg2 border-b-2 border-panelBorder2 py-2 px-2 text-left text-[10px] text-text3 tracking-[2px] uppercase whitespace-nowrap z-10">
+                class="sticky top-0 bg-bg2 border-b-2 border-panelBorder2 py-[5px] px-2 text-left text-[10px] text-text3 tracking-[2px] uppercase whitespace-nowrap z-10">
                 Name</th>
               <th
-                class="sticky top-0 bg-bg2 border-b-2 border-panelBorder2 py-2 px-2 text-left text-[10px] text-text3 tracking-[2px] uppercase whitespace-nowrap z-10">
+                class="sticky top-0 bg-bg2 border-b-2 border-panelBorder2 py-[5px] px-2 text-left text-[10px] text-text3 tracking-[2px] uppercase whitespace-nowrap z-10">
                 Description</th>
               <th
-                class="sticky top-0 bg-bg2 border-b-2 border-panelBorder2 py-2 px-2 text-left text-[10px] text-text3 tracking-[2px] uppercase whitespace-nowrap z-10">
+                class="sticky top-0 bg-bg2 border-b-2 border-panelBorder2 py-[5px] px-2 text-left text-[10px] text-text3 tracking-[2px] uppercase whitespace-nowrap z-10">
                 Type</th>
               <th
-                class="sticky top-0 bg-bg2 border-b-2 border-panelBorder2 py-2 px-2 text-left text-[10px] text-text3 tracking-[2px] uppercase whitespace-nowrap z-10">
+                class="sticky top-0 bg-bg2 border-b-2 border-panelBorder2 py-[5px] px-2 text-left text-[10px] text-text3 tracking-[2px] uppercase whitespace-nowrap z-10">
                 Length</th>
               <th
-                class="sticky top-0 bg-bg2 border-b-2 border-panelBorder2 py-2 px-2 text-left text-[10px] text-text3 tracking-[2px] uppercase whitespace-nowrap z-10">
+                class="sticky top-0 bg-bg2 border-b-2 border-panelBorder2 py-[5px] px-2 text-left text-[10px] text-text3 tracking-[2px] uppercase whitespace-nowrap z-10">
                 Offset</th>
               <th
-                class="sticky top-0 bg-bg2 border-b-2 border-panelBorder2 py-2 px-2 text-left text-[10px] text-text3 tracking-[2px] uppercase whitespace-nowrap z-10">
+                class="sticky top-0 bg-bg2 border-b-2 border-panelBorder2 py-[5px] px-2 text-left text-[10px] text-text3 tracking-[2px] uppercase whitespace-nowrap z-10">
                 Scale</th>
             </tr>
           </thead>
@@ -541,7 +536,7 @@
     }
 
     function updateBytesInfo() {
-      const totalBytes = groups.reduce((sum, g) => sum + g.quantity, 0);
+      const totalBytes = groups.reduce((sum, g) => sum + (g.quantity * 2), 0);
       let maxUsedByte = 0;
       varState.forEach(v => {
         if (v.active && v.offset !== null) {
@@ -609,12 +604,16 @@
           : 'bg-white/5 border border-white/20 rounded text-text3 font-mono text-[12px] py-1 px-1.5 outline-none w-[70px] text-center cursor-not-allowed';
 
         tr.innerHTML = `
-      <td class="text-center min-w-[30px] p-1.5 align-middle">
-        <input type="checkbox" id="var-active-${idx}" class="cursor-pointer w-4 h-4 accent-accent" ${v.active ? 'checked' : ''} onchange="toggleVar(${idx})">
+      <td class="min-w-[40px] p-0 align-middle">
+        <label class="flex items-center justify-center w-full h-full min-h-[34px] cursor-pointer" for="var-active-${idx}">
+          <input type="checkbox" id="var-active-${idx}" class="cursor-pointer w-4 h-4 accent-accent" ${v.active ? 'checked' : ''} onchange="toggleVar(${idx})">
+        </label>
       </td>
-      <td class="text-center min-w-[45px] py-0.5 px-1 align-middle whitespace-nowrap">
-        <button class="bg-transparent border-none text-text2 text-[10px] cursor-pointer py-0.5 px-1 transition-colors hover:text-accent disabled:opacity-30 disabled:cursor-not-allowed" onclick="moveVarUp(${idx})" title="Move up" ${idx === 0 ? 'disabled' : ''}>▲</button>
-        <button class="bg-transparent border-none text-text2 text-[10px] cursor-pointer py-0.5 px-1 transition-colors hover:text-accent disabled:opacity-30 disabled:cursor-not-allowed" onclick="moveVarDown(${idx})" title="Move down" ${idx === varState.length - 1 ? 'disabled' : ''}>▼</button>
+      <td class="min-w-[35px] p-0 align-middle whitespace-nowrap">
+        <div class="flex items-center justify-center gap-1 h-full min-h-[30px] px-2">
+          <button class="flex items-center justify-center w-[22px] h-[22px] rounded bg-bg2 border border-panelBorder2 text-text2 text-[9px] cursor-pointer transition-colors hover:text-accent hover:border-accent hover:bg-bg hover:shadow-md disabled:opacity-30 disabled:cursor-not-allowed" onclick="moveVarUp(${idx})" title="Move up" ${idx === 0 ? 'disabled' : ''}>▲</button>
+          <button class="flex items-center justify-center w-[22px] h-[22px] rounded bg-bg2 border border-panelBorder2 text-text2 text-[9px] cursor-pointer transition-colors hover:text-accent hover:border-accent hover:bg-bg hover:shadow-md disabled:opacity-30 disabled:cursor-not-allowed" onclick="moveVarDown(${idx})" title="Move down" ${idx === varState.length - 1 ? 'disabled' : ''}>▼</button>
+        </div>
       </td>
       <td class="font-bold text-[13px] min-w-[50px] p-1.5 align-middle whitespace-nowrap ${!v.active ? 'line-through text-text3' : ''}" style="${v.active ? `color:${nameColor}` : ''}" 
           onmouseenter="showTooltip(event,'${v.name}','Group: ${escAttr(groupName)}')"
@@ -685,16 +684,6 @@
     }
 
     function filterVars() { renderVarTable(); }
-
-    function sortVarsByName(reverse = false) {
-      varState.sort((a, b) => {
-        const cmp = a.name.localeCompare(b.name);
-        return reverse ? -cmp : cmp;
-      });
-      renderVarTable();
-      generateOutput();
-      showNotif(reverse ? 'Sorted Z-A' : 'Sorted A-Z');
-    }
 
     function sortVarsByOffset() {
       varState.sort((a, b) => {
@@ -887,7 +876,7 @@
     }
 
     function showBytesTip(e) {
-      const totalBytes = groups.reduce((sum, g) => sum + (g.quantity), 0);
+      const totalBytes = groups.reduce((sum, g) => sum + (g.quantity * 2), 0);
       const totalActiveBytes = varState
         .filter(v => v.active)
         .reduce((sum, v) => sum + (v.length), 0);
@@ -953,10 +942,12 @@
 
       list.innerHTML = families.map((fam, idx) => `
     <div class="flex items-center gap-1.5 p-1.5 bg-bg border border-panelBorder rounded-[3px]">
-      <button onclick="moveFamilyUp(${idx})" class="bg-transparent border-none text-accent2 cursor-pointer text-[11px] p-0.5 shrink-0 disabled:opacity-30 disabled:cursor-not-allowed" title="Move up" ${idx === 0 ? 'disabled' : ''}>▲</button>
-      <button onclick="moveFamilyDown(${idx})" class="bg-transparent border-none text-accent2 cursor-pointer text-[11px] p-0.5 shrink-0 disabled:opacity-30 disabled:cursor-not-allowed" title="Move down" ${idx === families.length - 1 ? 'disabled' : ''}>▼</button>
-      <span class="flex-1 font-semibold text-accent text-[11px]">${fam}</span>
-      <span class="text-[9px] text-text3 shrink-0">${VAR_FAMILIES[fam].length}v</span>
+      <div class="flex gap-1">
+        <button onclick="moveFamilyUp(${idx})" class="flex items-center justify-center w-[22px] h-[22px] rounded bg-bg2 border border-panelBorder2 text-accent2 cursor-pointer text-[9px] transition-colors hover:bg-bg3 hover:border-accent2 hover:text-accent hover:shadow-md disabled:opacity-30 disabled:cursor-not-allowed" title="Move up" ${idx === 0 ? 'disabled' : ''}>▲</button>
+        <button onclick="moveFamilyDown(${idx})" class="flex items-center justify-center w-[22px] h-[22px] rounded bg-bg2 border border-panelBorder2 text-accent2 cursor-pointer text-[9px] transition-colors hover:bg-bg3 hover:border-accent2 hover:text-accent hover:shadow-md disabled:opacity-30 disabled:cursor-not-allowed" title="Move down" ${idx === families.length - 1 ? 'disabled' : ''}>▼</button>
+      </div>
+      <span class="flex-1 font-semibold text-accent text-[11px] ml-1">${fam}</span>
+      <span class="text-[9px] text-text3 shrink-0 mr-1">${VAR_FAMILIES[fam].length} variables</span>
     </div>
   `).join('');
     }
